@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial OS — Mission Control</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body class="dark">
+
+<nav class="navbar">
+  <div class="nav-brand">
+    <span class="nav-icon">⚡</span>
+    <span class="nav-title">Financial OS</span>
+    <span class="nav-level" id="nav-level-badge">Lv 1</span>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-icon" onclick="toggleDark()" title="Toggle dark mode">🌓</button>
+    <button class="btn-icon" onclick="exportData()" title="Export data">⬇</button>
+    <button class="btn-icon" onclick="document.getElementById('import-file').click()" title="Import data">⬆</button>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)" />
+    <button class="btn-tab" id="tab-dash-btn" onclick="switchTab('dashboard')" class="active">Dashboard</button>
+    <button class="btn-tab" id="tab-set-btn" onclick="switchTab('settings')">Settings</button>
+  </div>
+</nav>
+
+<!-- DASHBOARD TAB -->
+<div id="tab-dashboard" class="tab-content active">
+
+  <!-- MISSION BANNER -->
+  <div class="mission-banner" id="mission-banner">
+    <div class="mission-inner">
+      <div class="mission-label">CURRENT FINANCIAL MISSION</div>
+      <div class="mission-name" id="mission-text">Loading...</div>
+      <div class="mission-sub" id="mission-sub"></div>
+    </div>
+    <div class="mission-right">
+      <div class="mission-pct" id="mission-pct">0%</div>
+      <div class="mission-pct-label">complete</div>
+    </div>
+  </div>
+
+  <div class="page-grid">
+
+    <!-- LEFT COLUMN -->
+    <div class="col-main">
+
+      <!-- SNAPSHOT CARDS -->
+      <section class="section">
+        <h2 class="section-title">Financial Snapshot</h2>
+        <div class="snap-grid" id="snap-grid"></div>
+      </section>
+
+      <!-- PAYCHECK ENGINE -->
+      <section class="section">
+        <h2 class="section-title">Every Check Engine</h2>
+        <div class="check-engine">
+          <div class="check-input-row">
+            <div class="check-input-group">
+              <label>Paycheck amount</label>
+              <div class="dollar-input">
+                <span>$</span>
+                <input type="number" id="paycheck-amount" placeholder="0" value="2200" oninput="renderCheckEngine()" />
+              </div>
+            </div>
+            <div class="check-breakdown" id="check-breakdown"></div>
+          </div>
+          <div class="allocation-result" id="allocation-result"></div>
+        </div>
+      </section>
+
+      <!-- BUCKET SYSTEM -->
+      <section class="section">
+        <h2 class="section-title">Buckets</h2>
+        <div class="buckets-grid" id="buckets-grid"></div>
+      </section>
+
+      <!-- RAT RACE TRACKER -->
+      <section class="section">
+        <h2 class="section-title">Escape the Rat Race</h2>
+        <div class="rat-race-card">
+          <div class="rat-race-top">
+            <div class="rat-race-stat">
+              <div class="rat-stat-label">Passive Income</div>
+              <div class="rat-stat-value" id="passive-income-display">$0</div>
+            </div>
+            <div class="rat-race-stat">
+              <div class="rat-stat-label">Monthly Expenses</div>
+              <div class="rat-stat-value" id="expenses-display">$0</div>
+            </div>
+            <div class="rat-race-stat">
+              <div class="rat-stat-label">Freedom %</div>
+              <div class="rat-stat-value freedom-pct" id="freedom-pct">0%</div>
+            </div>
+            <div class="rat-race-stat">
+              <div class="rat-stat-label">Gap to Freedom</div>
+              <div class="rat-stat-value" id="freedom-gap">$0/mo</div>
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill freedom-fill" id="freedom-bar" style="width:0%"></div>
+          </div>
+          <div class="freedom-labels">
+            <span>Rat Race</span>
+            <span id="freedom-status-label">0% Free</span>
+            <span>🔓 Free</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="col-side">
+
+      <!-- WEALTH LEVEL -->
+      <section class="section">
+        <h2 class="section-title">Wealth Level</h2>
+        <div class="level-card" id="level-card"></div>
+        <div class="level-list" id="level-list"></div>
+      </section>
+
+      <!-- ASSET ALLOCATION -->
+      <section class="section">
+        <h2 class="section-title">Asset Allocation</h2>
+        <div class="chart-wrap">
+          <canvas id="asset-chart" width="220" height="220"></canvas>
+        </div>
+        <div class="asset-legend" id="asset-legend"></div>
+      </section>
+
+      <!-- STOCK TRACKER -->
+      <section class="section">
+        <h2 class="section-title">Holdings</h2>
+        <div class="stocks-table-wrap">
+          <table class="stocks-table" id="stocks-table">
+            <thead>
+              <tr>
+                <th>Ticker</th>
+                <th>Shares</th>
+                <th>Basis</th>
+                <th>Price</th>
+                <th>Value</th>
+                <th>G/L</th>
+              </tr>
+            </thead>
+            <tbody id="stocks-tbody"></tbody>
+          </table>
+        </div>
+        <div class="stocks-total" id="stocks-total"></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS TAB -->
+<div id="tab-settings" class="tab-content">
+  <div class="settings-grid">
+
+    <div class="settings-card">
+      <h3>Income & Cash</h3>
+      <div class="field-group">
+        <label>Monthly gross income ($)</label>
+        <input type="number" id="s-income" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Checking balance ($)</label>
+        <input type="number" id="s-checking" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Emergency fund balance ($)</label>
+        <input type="number" id="s-ef-balance" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Emergency fund target (months)</label>
+        <div class="month-toggle" id="ef-months-toggle">
+          <button onclick="setEfMonths(1)" id="ef-m1">1 mo</button>
+          <button onclick="setEfMonths(3)" id="ef-m3">3 mo</button>
+          <button onclick="setEfMonths(6)" id="ef-m6">6 mo</button>
+          <button onclick="setEfMonths(12)" id="ef-m12">12 mo</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Passive income / month ($)</label>
+        <input type="number" id="s-passive" oninput="saveAndRender()" />
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Monthly Expenses</h3>
+      <div id="expense-items"></div>
+      <button class="btn-add" onclick="addExpense()">+ Add expense</button>
+    </div>
+
+    <div class="settings-card">
+      <h3>Assets & Liabilities</h3>
+      <div class="field-group">
+        <label>Stocks / investments ($)</label>
+        <input type="number" id="s-stocks-total" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Roth IRA ($)</label>
+        <input type="number" id="s-roth" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Business assets ($)</label>
+        <input type="number" id="s-biz-assets" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Real estate ($)</label>
+        <input type="number" id="s-real-estate" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Vehicle value ($)</label>
+        <input type="number" id="s-vehicle" oninput="saveAndRender()" />
+      </div>
+      <div class="field-group">
+        <label>Other assets ($)</label>
+        <input type="number" id="s-other-assets" oninput="saveAndRender()" />
+      </div>
+      <hr class="divider" />
+      <div class="field-group">
+        <label>Total liabilities ($)</label>
+        <input type="number" id="s-liabilities" oninput="saveAndRender()" />
+      </div>
+    </div>
+
+    <div class="settings-card">
+      <h3>Goal Buckets</h3>
+      <div id="bucket-items"></div>
+      <button class="btn-add" onclick="addBucket()">+ Add bucket</button>
+    </div>
+
+    <div class="settings-card">
+      <h3>Post-Mission Allocation %</h3>
+      <p class="settings-note">When all priority missions are funded, split excess by these %s.</p>
+      <div id="alloc-items"></div>
+      <div class="alloc-total" id="alloc-total"></div>
+      <button class="btn-add" onclick="addAllocBucket()">+ Add bucket</button>
+    </div>
+
+    <div class="settings-card">
+      <h3>Stock Holdings</h3>
+      <div id="stock-items"></div>
+      <button class="btn-add" onclick="addStock()">+ Add holding</button>
+      <p class="settings-note" style="margin-top:12px;">
+        💡 To add live prices, see README.md for API instructions.
+      </p>
+    </div>
+
+    <div class="settings-card danger-zone">
+      <h3>Data Management</h3>
+      <div class="dm-btns">
+        <button class="btn-dm" onclick="exportData()">⬇ Export JSON</button>
+        <button class="btn-dm" onclick="document.getElementById('import-file').click()">⬆ Import JSON</button>
+        <button class="btn-dm" onclick="loadDefaults()">↺ Load Demo Data</button>
+        <button class="btn-dm danger" onclick="clearAll()">🗑 Clear All Data</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="level-up-toast" id="level-toast">
+  <div class="toast-inner">
+    <div class="toast-emoji">🎉</div>
+    <div class="toast-text">Level Up!</div>
+    <div class="toast-sub" id="toast-sub"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
